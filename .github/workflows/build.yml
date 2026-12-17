@@ -59,34 +59,28 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        shell: bash
+        shell: cpa.sh {0}
     steps:
     - uses: actions/checkout@v7
     - uses: cross-platform-actions/action@v1.8.0
       with:
         operating_system: freebsd
         architecture: ${{ matrix.arch }}
-        version: '14.2'
-        shell: bash
-        run: |
-          #
-          # Install dependencies
-          #
-          sudo pkg install -y autoconf automake
-          #
-          # Run build
-          #
-          autoreconf -f -i -Wall,error
-          ./configure --${{ matrix.mmsg }}
-          make "CFLAGS=-Werror -fsanitize=address,undefined"
-          #
-          # Configure ICMP rate limit
-          #
-          sudo sysctl net.inet.icmp.icmplim=1000 net.inet6.icmp6.errppslimit=1000
-          #
-          # Run checks
-          #
-          sudo make check
+        version: '15.1'
+    - name: Install dependencies
+      run: |
+        sudo pkg install -y autoconf automake
+    - name: Run build
+      run: |
+        autoreconf -f -i -Wall,error
+        ./configure --${{ matrix.mmsg }}
+        make "CFLAGS=-Werror -fsanitize=address,undefined"
+    - name: Configure ICMP rate limit
+      run: |
+        sudo sysctl net.inet.icmp.icmplim=1000 net.inet6.icmp6.errppslimit=1000
+    - name: Run checks
+      run: |
+        sudo make check
     - uses: actions/upload-artifact@v7
       if: ${{ failure() }}
       with:
