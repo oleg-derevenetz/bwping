@@ -62,7 +62,7 @@ jobs:
         shell: cpa.sh {0}
     steps:
     - uses: actions/checkout@v7
-    - uses: cross-platform-actions/action@v1.8.0
+    - uses: cross-platform-actions/action@v1.9.0
       with:
         operating_system: freebsd
         architecture: ${{ matrix.arch }}
